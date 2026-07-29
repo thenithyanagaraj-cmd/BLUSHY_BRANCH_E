@@ -219,3 +219,81 @@ class CommunityPost {
     this.professionalGuidance = false,
   });
 }
+
+class TtcMonthlyReflection {
+  final String state; // pregnancyConfirmed, cycleCompleted, incompleteCycle
+  final String title;
+  final String description;
+  final List<String> milestones;
+  final String helperNote;
+
+  TtcMonthlyReflection({
+    required this.state,
+    required this.title,
+    required this.description,
+    required this.milestones,
+    required this.helperNote,
+  });
+}
+
+class PartnerPermission {
+  bool shareFertileWindow;
+  bool shareCycleDates;
+  bool shareAppointmentReminders;
+  bool shareCarePlanProgress;
+  bool shareMood;
+  bool shareSymptoms;
+  bool shareJournal;
+  bool shareConversations;
+
+  PartnerPermission({
+    this.shareFertileWindow = false,
+    this.shareCycleDates = false,
+    this.shareAppointmentReminders = false,
+    this.shareCarePlanProgress = false,
+    this.shareMood = false,
+    this.shareSymptoms = false,
+    this.shareJournal = false,
+    this.shareConversations = false,
+  });
+}
+
+class TtcEmotionalCheckIn {
+  final String emotion; // Hopeful, Calm, Anxious, Frustrated, Overwhelmed, Prefer not to say
+  final String note;
+
+  TtcEmotionalCheckIn({
+    required this.emotion,
+    required this.note,
+  });
+}
+
+class TtcDailyRecommendation {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String reason;
+  final String priority;
+  final String category;
+
+  TtcDailyRecommendation({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.reason,
+    required this.priority,
+    required this.category,
+  });
+}
+
+class TtcSettings {
+  bool enableLhTracking;
+  bool enableBbt;
+  bool enableCervicalMucus;
+
+  TtcSettings({
+    this.enableLhTracking = true,
+    this.enableBbt = true,
+    this.enableCervicalMucus = true,
+  });
+}

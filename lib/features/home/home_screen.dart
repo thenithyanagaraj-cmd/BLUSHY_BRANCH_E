@@ -61,7 +61,7 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
   int _coachMarkStep = 0;
 
   // Onboarding answers state
-  Map<String, dynamic> _onboardingData = {};
+  Map<String, dynamic> _onboardingData = {'lifeStage': 'tryingToConceive'};
   bool _showFirstPeriodTransition = false;
   bool _isDiscoveryRevealed = false;
   bool _familyMissionCompleted = false;
@@ -177,6 +177,10 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
   String? _ttcWater = '2L';
   String? _ttcExercise = 'Light';
   String? _ttcVitamins = 'Taken';
+  TtcSettings _ttcSettings = TtcSettings();
+  PartnerPermission _partnerPermissions = PartnerPermission();
+  String? _ttcSelectedEmotion;
+  String _monthlyReflectionState = 'pregnancyConfirmed';
 
   // pregnancy interactive states
   String _pregnancyDiscoverTopic = 'Baby Development';
@@ -289,10 +293,11 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
       final decoded = BlushyStorage.read('onboarding_temp_profile.json');
       setState(() {
         _onboardingData = decoded['profile'] ?? {};
+        _onboardingData['lifeStage'] = 'tryingToConceive';
       });
     } catch (_) {
       setState(() {
-        _onboardingData = {};
+        _onboardingData = {'lifeStage': 'tryingToConceive'};
       });
     }
   }
@@ -7051,6 +7056,42 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Tracking configuration section
+              Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(
+                    "TRACKING CONFIGURATION",
+                    style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.bold, color: BlushyColors.primary, letterSpacing: 1.0),
+                  ),
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text("Cervical Mucus", style: GoogleFonts.poppins(fontSize: 12, color: BlushyColors.text)),
+                      value: _ttcSettings.enableCervicalMucus,
+                      activeColor: BlushyColors.primary,
+                      onChanged: (val) => setState(() => _ttcSettings.enableCervicalMucus = val),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text("Ovulation Test (LH)", style: GoogleFonts.poppins(fontSize: 12, color: BlushyColors.text)),
+                      value: _ttcSettings.enableLhTracking,
+                      activeColor: BlushyColors.primary,
+                      onChanged: (val) => setState(() => _ttcSettings.enableLhTracking = val),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text("Basal Body Temperature (BBT)", style: GoogleFonts.poppins(fontSize: 12, color: BlushyColors.text)),
+                      value: _ttcSettings.enableBbt,
+                      activeColor: BlushyColors.primary,
+                      onChanged: (val) => setState(() => _ttcSettings.enableBbt = val),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 24, color: Color(0xFFF5F0EB)),
+
               // Mood Selector
               Text(
                 "MOOD",
@@ -7087,9 +7128,10 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
                             ),
                           ),
                           child: Center(
-                            child: Text(
-                              opt['icon'],
-                              style: const TextStyle(fontSize: 20),
+                            child: Icon(
+                              Icons.face_outlined,
+                              size: 20,
+                              color: isSelected ? BlushyColors.primary : BlushyColors.secondaryText,
                             ),
                           ),
                         ),
@@ -7110,16 +7152,20 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
               const Divider(height: 36, color: Color(0xFFF5F0EB)),
 
               // Cervical Mucus
-              _buildLivingHorizontalSelector("CERVICAL MUCUS", mucusOptions, _ttcCervicalMucus, (val) {
-                setState(() => _ttcCervicalMucus = val);
-              }),
-              const Divider(height: 36, color: Color(0xFFF5F0EB)),
+              if (_ttcSettings.enableCervicalMucus) ...[
+                _buildLivingHorizontalSelector("CERVICAL MUCUS", mucusOptions, _ttcCervicalMucus, (val) {
+                  setState(() => _ttcCervicalMucus = val);
+                }),
+                const Divider(height: 36, color: Color(0xFFF5F0EB)),
+              ],
 
               // LH Test Result
-              _buildLivingHorizontalSelector("OVULATION TEST (LH)", lhOptions, _ttcLhTest, (val) {
-                setState(() => _ttcLhTest = val);
-              }),
-              const Divider(height: 36, color: Color(0xFFF5F0EB)),
+              if (_ttcSettings.enableLhTracking) ...[
+                _buildLivingHorizontalSelector("OVULATION TEST (LH)", lhOptions, _ttcLhTest, (val) {
+                  setState(() => _ttcLhTest = val);
+                }),
+                const Divider(height: 36, color: Color(0xFFF5F0EB)),
+              ],
 
               // Intercourse
               _buildLivingHorizontalSelector("INTERCOURSE LOG", intercourseOptions, _ttcIntercourse, (val) {
@@ -7128,35 +7174,37 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
               const Divider(height: 36, color: Color(0xFFF5F0EB)),
 
               // BBT Temperature Slider
-              Text(
-                "BASAL BODY TEMPERATURE (BBT)",
-                style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.bold, color: BlushyColors.secondaryText),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "${_ttcBbt.toStringAsFixed(1)}C",
-                    style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.bold, color: BlushyColors.primary),
-                  ),
-                  Expanded(
-                    child: Slider(
-                      value: _ttcBbt,
-                      min: 35.5,
-                      max: 37.8,
-                      activeColor: BlushyColors.primary,
-                      inactiveColor: const Color(0xFFF5F0EB),
-                      onChanged: (val) {
-                        setState(() {
-                          _ttcBbt = val;
-                        });
-                      },
+              if (_ttcSettings.enableBbt) ...[
+                Text(
+                  "BASAL BODY TEMPERATURE (BBT)",
+                  style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.bold, color: BlushyColors.secondaryText),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "${_ttcBbt.toStringAsFixed(1)}C",
+                      style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.bold, color: BlushyColors.primary),
                     ),
-                  ),
-                ],
-              ),
-              const Divider(height: 36, color: Color(0xFFF5F0EB)),
+                    Expanded(
+                      child: Slider(
+                        value: _ttcBbt,
+                        min: 35.5,
+                        max: 37.8,
+                        activeColor: BlushyColors.primary,
+                        inactiveColor: const Color(0xFFF5F0EB),
+                        onChanged: (val) {
+                          setState(() {
+                            _ttcBbt = val;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 36, color: Color(0xFFF5F0EB)),
+              ],
 
               // Prenatal Vitamins
               _buildLivingHorizontalSelector("PRENATAL VITAMINS", vitaminOptions, _ttcVitamins, (val) {
@@ -7545,10 +7593,15 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
 
   // --- SECTION 7: PARTNER MODE ---
   Widget _buildTtcPartner() {
-    final List<Map<String, String>> tasks = [
-      {"task": "Prepare ovulation test strips in the bathroom.", "who": "Partner Task"},
-      {"task": "Incorporate prenatal vitamins with breakfast.", "who": "Coordinated Task"},
-      {"task": "Schedule evening relaxing walk together.", "who": "Coordinated Task"}
+    final permissionsList = [
+      {"label": "Fertile Window", "value": _partnerPermissions.shareFertileWindow, "setter": (bool val) => _partnerPermissions.shareFertileWindow = val},
+      {"label": "Cycle Dates", "value": _partnerPermissions.shareCycleDates, "setter": (bool val) => _partnerPermissions.shareCycleDates = val},
+      {"label": "Appointment Reminders", "value": _partnerPermissions.shareAppointmentReminders, "setter": (bool val) => _partnerPermissions.shareAppointmentReminders = val},
+      {"label": "Care Plan Progress", "value": _partnerPermissions.shareCarePlanProgress, "setter": (bool val) => _partnerPermissions.shareCarePlanProgress = val},
+      {"label": "Mood", "value": _partnerPermissions.shareMood, "setter": (bool val) => _partnerPermissions.shareMood = val},
+      {"label": "Symptoms", "value": _partnerPermissions.shareSymptoms, "setter": (bool val) => _partnerPermissions.shareSymptoms = val},
+      {"label": "Journal", "value": _partnerPermissions.shareJournal, "setter": (bool val) => _partnerPermissions.shareJournal = val},
+      {"label": "Conversations", "value": _partnerPermissions.shareConversations, "setter": (bool val) => _partnerPermissions.shareConversations = val},
     ];
 
     return Column(
@@ -7599,34 +7652,35 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
               ),
               const Divider(height: 32, color: Color(0xFFF5F0EB)),
               Text(
-                "PARTNER TASKS & CONVERSATION STARTERS",
+                "GRANULAR SHARING PERMISSIONS",
                 style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.bold, color: BlushyColors.secondaryText, letterSpacing: 1.0),
               ),
               const SizedBox(height: 12),
-              ...tasks.map((t) {
+              ...permissionsList.map((p) {
+                final label = p['label'] as String;
+                final value = p['value'] as bool;
+                final setter = p['setter'] as Function(bool);
+
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
+                  padding: const EdgeInsets.symmetric(vertical: 4.0),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Icon(Icons.check_box_outline_blank, size: 18, color: BlushyColors.primary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          t['task']!,
-                          style: GoogleFonts.poppins(fontSize: 12, color: BlushyColors.text),
-                        ),
+                      Text(
+                        label,
+                        style: GoogleFonts.poppins(fontSize: 12, color: BlushyColors.text),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0x0F2E2623),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          t['who']!,
-                          style: GoogleFonts.poppins(fontSize: 8, fontWeight: FontWeight.bold, color: BlushyColors.secondaryText),
-                        ),
+                      Switch(
+                        value: value,
+                        activeColor: BlushyColors.primary,
+                        activeTrackColor: BlushyColors.primary.withOpacity(0.2),
+                        inactiveThumbColor: Colors.white,
+                        inactiveTrackColor: const Color(0xFFE5E0DA),
+                        onChanged: (bool val) {
+                          setState(() {
+                            setter(val);
+                          });
+                        },
                       ),
                     ],
                   ),
@@ -7802,12 +7856,10 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
 
   // --- SECTION 10: MONTHLY REFLECTION ---
   Widget _buildTtcMonthlyReflection() {
-    final List<String> items = [
-      "You stayed consistent with your health goals this month.",
-      "You learned more about your ovulation pattern.",
-      "You completed daily check-ins throughout your fertile window.",
-      "You've built a stronger understanding of your body's rhythm.",
-    ];
+    final activeReflection = dummyTtcMonthlyReflections.firstWhere(
+      (r) => r.state == _monthlyReflectionState,
+      orElse: () => dummyTtcMonthlyReflections.first,
+    );
 
     return Container(
       padding: const EdgeInsets.all(32),
@@ -7819,8 +7871,162 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "MONTHLY REFLECTION",
+                style: GoogleFonts.poppins(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: BlushyColors.secondaryText,
+                  letterSpacing: 2.0,
+                ),
+              ),
+              PopupMenuButton<String>(
+                onSelected: (val) => setState(() => _monthlyReflectionState = val),
+                icon: const Icon(Icons.tune_outlined, size: 16, color: BlushyColors.secondaryText),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(value: 'pregnancyConfirmed', child: Text("Pregnancy Confirmed")),
+                  const PopupMenuItem(value: 'cycleCompleted', child: Text("Cycle Completed")),
+                  const PopupMenuItem(value: 'incompleteCycle', child: Text("Incomplete Cycle")),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           Text(
-            "MONTHLY REFLECTION",
+            activeReflection.title,
+            style: GoogleFonts.poppins(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: BlushyColors.text,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            activeReflection.description,
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: BlushyColors.secondaryText,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 20),
+          ...activeReflection.milestones.map((m) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6.0),
+              child: Row(
+                children: [
+                  const Icon(Icons.favorite, color: BlushyColors.primary, size: 16),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      m,
+                      style: GoogleFonts.poppins(fontSize: 12.5, color: BlushyColors.text, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFAF6F0),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              activeReflection.helperNote,
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                color: BlushyColors.secondaryText,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+          if (_monthlyReflectionState == 'pregnancyConfirmed') ...[
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      backgroundColor: const Color(0xFFFDFAF6),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                      title: Text(
+                        "Pregnancy Confirmed",
+                        style: GoogleFonts.poppins(fontWeight: FontWeight.bold, color: BlushyColors.text),
+                      ),
+                      content: Text(
+                        "Would you like to switch to your Pregnancy Journey?",
+                        style: GoogleFonts.poppins(color: BlushyColors.secondaryText),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(
+                            "Keep Tracking TTC",
+                            style: GoogleFonts.poppins(color: BlushyColors.secondaryText),
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                            setState(() {
+                              _onboardingData['lifeStage'] = 'pregnancy';
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Transitioning to your Pregnancy Journey..."),
+                                backgroundColor: BlushyColors.primary,
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: BlushyColors.primary,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: Text(
+                            "Switch to Pregnancy",
+                            style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: BlushyColors.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
+                ),
+                child: Text(
+                  "Pregnancy Confirmed",
+                  style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTtcEmotionalCheckIn() {
+    final List<String> emotions = ["Hopeful", "Calm", "Anxious", "Frustrated", "Overwhelmed", "Prefer not to say"];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            "DAILY EMOTIONAL CHECK-IN",
             style: GoogleFonts.poppins(
               fontSize: 10,
               fontWeight: FontWeight.w700,
@@ -7828,38 +8034,154 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
               letterSpacing: 2.0,
             ),
           ),
-          const SizedBox(height: 20),
-          ...items.map((m) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: Row(
-                children: [
-                  const Icon(Icons.favorite, color: BlushyColors.primary, size: 20),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      m,
-                      style: GoogleFonts.poppins(fontSize: 13, color: BlushyColors.text, fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: BlushyColors.border, width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "How are you feeling on this planning journey today?",
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: BlushyColors.text,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: emotions.map((emotion) {
+                  final isSelected = _ttcSelectedEmotion == emotion;
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _ttcSelectedEmotion = emotion;
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("Sia noted your emotion: $emotion"),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: isSelected ? BlushyColors.primary.withOpacity(0.08) : const Color(0xFFFAF6F0),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected ? BlushyColors.primary : BlushyColors.border,
+                          width: isSelected ? 1.5 : 0.8,
+                        ),
+                      ),
+                      child: Text(
+                        emotion,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected ? BlushyColors.primary : BlushyColors.text,
+                        ),
+                      ),
                     ),
-                  ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTtcConsistencySummary() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            "YOUR TTC JOURNEY",
+            style: GoogleFonts.poppins(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: BlushyColors.secondaryText,
+              letterSpacing: 2.0,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: BlushyColors.border, width: 0.8),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Consistency Summary",
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: BlushyColors.text,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                "Focusing on the patterns you build, not pregnancy outcomes.",
+                style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  color: BlushyColors.secondaryText,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildJourneySummaryStat("Time trying", "3 Months"),
+                  _buildJourneySummaryStat("Cycles tracked", "3 Cycles"),
+                  _buildJourneySummaryStat("Ovulation logs", "2 Verified"),
+                  _buildJourneySummaryStat("Check-ins", "48 Complete"),
                 ],
               ),
-            );
-          }).toList(),
-          const Divider(height: 36, color: Color(0xFFF5F0EB)),
-          Text(
-            "SIA'S MONTHLY LETTER SUMMARY",
-            style: GoogleFonts.poppins(fontSize: 9, fontWeight: FontWeight.bold, color: BlushyColors.primary),
+            ],
           ),
-          const SizedBox(height: 8),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildJourneySummaryStat(String label, String value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
           Text(
-            "\"This cycle, you built a deeper connection to your rhythm. Your steady logging helped identify ovulation patterns and kept stress levels balanced. We are walking this hopeful path together.\"",
+            value,
             style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: BlushyColors.text,
-              fontStyle: FontStyle.italic,
-              height: 1.45,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: BlushyColors.primary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.poppins(
+              fontSize: 10,
+              color: BlushyColors.secondaryText,
             ),
           ),
         ],
@@ -7889,6 +8211,10 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                     children: [
                       _buildTtcHero(displayName),
+                      const SizedBox(height: 32),
+                      _buildTtcConsistencySummary(),
+                      const SizedBox(height: 32),
+                      _buildTtcEmotionalCheckIn(),
                       const SizedBox(height: 32),
                       _buildTtcTimeline(),
                       const SizedBox(height: 32),
@@ -7927,6 +8253,10 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
                     children: [
                       _buildTtcHero(displayName),
+                      const SizedBox(height: 48),
+                      _buildTtcConsistencySummary(),
+                      const SizedBox(height: 48),
+                      _buildTtcEmotionalCheckIn(),
                       const SizedBox(height: 48),
                       _buildTtcTimeline(),
                       const SizedBox(height: 48),
@@ -7968,6 +8298,12 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
                     children: [
                       // Row 1: Hero
                       _buildTtcHero(displayName),
+                      const SizedBox(height: 48),
+
+                      _buildTtcConsistencySummary(),
+                      const SizedBox(height: 48),
+
+                      _buildTtcEmotionalCheckIn(),
                       const SizedBox(height: 48),
 
                       // Row 2: Fertility Timeline (with Ovary Loop)
@@ -20018,7 +20354,7 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
 
 class DeveloperContextSimulator extends StatelessWidget {
   final Function(String)? onLifeStageChanged;
-  const DeveloperContextSimulator({super.key, this.onLifeStageChanged});
+  const DeveloperContextSimulator({Key? key, this.onLifeStageChanged}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

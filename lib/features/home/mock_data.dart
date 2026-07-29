@@ -208,3 +208,73 @@ final List<CommunityPost> dummyCommunityPosts = [
     professionalGuidance: false,
   ),
 ];
+
+final List<TtcMonthlyReflection> dummyTtcMonthlyReflections = [
+  TtcMonthlyReflection(
+    state: "pregnancyConfirmed",
+    title: "A New Chapter Awaits",
+    description: "Sia is celebrating with you! This cycle has brought beautiful confirmation.",
+    milestones: [
+      "Tracked fertile window consistency",
+      "Ovulation verified by BBT shift",
+      "Pregnancy confirmed via positive test"
+    ],
+    helperNote: "Let's help you prepare the transition to your customized Pregnancy tracker. Your historical cycle data will be carried forward."
+  ),
+  TtcMonthlyReflection(
+    state: "cycleCompleted",
+    title: "Cycle Completed",
+    description: "A new cycle is beginning. It's a fresh start, and Sia is right here with you.",
+    milestones: [
+      "Completed 28 emotional check-ins",
+      "Tracked 6 basal body temperature values",
+      "Logged LH strip observations"
+    ],
+    helperNote: "Every cycle tracked builds a richer understanding of your unique fertility indicators."
+  ),
+  TtcMonthlyReflection(
+    state: "incompleteCycle",
+    title: "Incomplete Cycle Info",
+    description: "We noticed some gaps in this month's logs. Remember to check in whenever you feel ready.",
+    milestones: [
+      "Tracked 12 cycle days",
+      "Logged 2 symptom observations"
+    ],
+    helperNote: "Consistency is helpful, but taking breaks is also a form of self-care. We'll proceed on your terms."
+  ),
+];
+
+final List<TtcDailyRecommendation> dummyTtcDailyRecommendations = [
+  TtcDailyRecommendation(
+    icon: Icons.favorite_border,
+    title: "Prenatal Nutrient Timing",
+    description: "Take your active folate and prenatal vitamins with your morning meal.",
+    reason: "Folate levels build cell division safety windows when taken consistently.",
+    priority: "High",
+    category: "nutrition"
+  ),
+  TtcDailyRecommendation(
+    icon: Icons.timer_outlined,
+    title: "Basal Temperature Log",
+    description: "Record your body temperature immediately upon waking, before getting out of bed.",
+    reason: "Consistent waking temp tracking identifies the progesterone-driven thermal shift.",
+    priority: "High",
+    category: "medical"
+  ),
+  TtcDailyRecommendation(
+    icon: Icons.spa_outlined,
+    title: "Mild Movement Focus",
+    description: "Enjoy 20 minutes of restorative yoga or moderate walking today.",
+    reason: "Restorative movements reduce elevated stress indicators like cortisol.",
+    priority: "Medium",
+    category: "energy"
+  ),
+  TtcDailyRecommendation(
+    icon: Icons.water_drop_outlined,
+    title: "Hydration Balance",
+    description: "Aim for 8 full glasses of filtered water throughout the day.",
+    reason: "Proper hydration optimizes endometrial perfusion and health dynamics.",
+    priority: "Medium",
+    category: "nutrition"
+  ),
+];

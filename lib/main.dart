@@ -26,7 +26,7 @@ class BlushyApp extends StatelessWidget {
           scaffoldBackgroundColor: BlushyColors.background,
           useMaterial3: true,
         ),
-        home: const AppRouter(),
+        home: const BlushyOSShell(),
         routes: {
           '/dev': (context) => const DeveloperPlaygroundScreen(),
           '/onboarding/choose': (context) => ChooseExperienceScreen(
