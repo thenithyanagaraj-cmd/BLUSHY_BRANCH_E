@@ -8337,30 +8337,14 @@ class _BlushyHomeScreenState extends State<BlushyHomeScreen> with SingleTickerPr
                           // Right Sidebar Panel (35% width) - Sticky top offset 32px
                           Expanded(
                             flex: 35,
-                            child: AnimatedBuilder(
-                              animation: _ttcHomeScrollController,
-                              builder: (context, child) {
-                                double offset = 0.0;
-                                if (_ttcHomeScrollController.hasClients) {
-                                  final double scrollOffset = _ttcHomeScrollController.offset;
-                                  if (scrollOffset > 1250) {
-                                    offset = scrollOffset - 1250 + 32;
-                                  }
-                                }
-                                return Transform.translate(
-                                  offset: Offset(0, offset),
-                                  child: child,
-                                );
-                              },
-                              child: Column(
-                                children: [
-                                  _buildTtcPatterns(),
-                                  const SizedBox(height: 48),
-                                  _buildTtcJourneyTimeline(),
-                                  const SizedBox(height: 48),
-                                  _buildTtcMonthlyReflection(),
-                                ],
-                              ),
+                            child: Column(
+                              children: [
+                                _buildTtcPatterns(),
+                                const SizedBox(height: 48),
+                                _buildTtcJourneyTimeline(),
+                                const SizedBox(height: 48),
+                                _buildTtcMonthlyReflection(),
+                              ],
                             ),
                           ),
                         ],
